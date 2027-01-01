@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
-SECRET_PATTERNS = {
+# Detector rules keyed by report label. The keys are literal category names for
+# error messages, never matched credential text, so nothing here is sensitive.
+CREDENTIAL_PATTERNS = {
     "GitHub token": re.compile(r"(?:ghp_|github_pat_)[A-Za-z0-9_]{20,}"),
     "AWS access key": re.compile(r"AKIA[0-9A-Z]{16}"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
@@ -179,7 +181,7 @@ def check_issue_forms(errors: list[str]) -> None:
 def check_sensitive_content(files: list[Path], errors: list[str]) -> None:
     for path in files:
         text = path.read_text(encoding="utf-8")
-        for label, pattern in SECRET_PATTERNS.items():
+        for label, pattern in CREDENTIAL_PATTERNS.items():
             if pattern.search(text):
                 errors.append(f"{path.relative_to(ROOT)}: possible {label}")
 
